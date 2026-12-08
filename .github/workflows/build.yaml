@@ -1,0 +1,44 @@
+name: Build devbox image
+on:
+  push:
+    branches:
+    - main
+  pull_request:
+  workflow_dispatch:
+  schedule:
+  # Weekly rebuild to pick up base image / apt security updates.
+  - cron: "0 5 * * 1"
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/lentzi90/devbox
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+    - name: Install devcontainer CLI
+      run: npm install -g @devcontainers/cli
+
+    - name: Build
+      run: make build TAG=${{ github.sha }}
+
+    - name: Smoke test
+      run: make test TAG=${{ github.sha }}
+
+    - name: Push
+      if: github.ref == 'refs/heads/main'
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        echo "$GITHUB_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+        docker tag "$IMAGE:${{ github.sha }}" "$IMAGE:latest"
+        docker push "$IMAGE:${{ github.sha }}"
+        docker push "$IMAGE:latest"

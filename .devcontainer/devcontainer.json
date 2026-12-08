@@ -1,0 +1,33 @@
+// Source of truth for the devbox image.
+//
+// This file is consumed by `devcontainer build` (see Makefile) to produce a
+// plain OCI image that is then run by microsandbox. Only the *build-time* parts
+// matter there: the Dockerfile and the features. Runtime options (capAdd,
+// mounts, init, postCreateCommand, remoteUser...) are ignored by microsandbox,
+// so everything that needs to exist in the sandbox is baked into the image.
+{
+  "name": "devbox",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "containerUser": "dev",
+  "remoteUser": "dev",
+  "features": {
+    "ghcr.io/devcontainers/features/go:1": {
+      "version": "1.27"
+    },
+    // Installs docker-ce + compose + buildx. The privileged runtime options of
+    // this feature are ignored by microsandbox; dockerd is started by
+    // /usr/local/bin/start-dockerd instead (see Dockerfile).
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+      "moby": false
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/copilot-cli:1": {},
+    "ghcr.io/mpriscella/features/kind:1": {},
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {},
+    "ghcr.io/lentzi90/features/tilt:0": {},
+    "ghcr.io/lentzi90/features/clusterctl:0": {},
+    "ghcr.io/lentzi90/features/yamlfmt:latest": {}
+  }
+}
