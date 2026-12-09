@@ -3,32 +3,49 @@
 OCI image for running coding agents and development work inside
 [microsandbox](https://github.com/superradcompany/microsandbox) microVMs.
 
-The image is described by a regular devcontainer definition in `.devcontainer/`
-(a Dockerfile plus devcontainer features, including the ones from
-[lentzi90/features](https://github.com/lentzi90/features)). `devcontainer build`
-turns it into a plain OCI image, so everything the sandbox needs is baked in at
-build time. Nothing relies on devcontainer runtime behaviour, which microsandbox
-does not implement (`postCreateCommand`, `capAdd`, `mounts`, feature
-entrypoints, `containerEnv` from metadata, ...).
+## Quick start
+
+Needs `msb` and a `DEVBOX_GH_TOKEN` (fine-grained PAT, Copilot Requests only)
+in the environment.
+
+```sh
+make sandbox   # create the sandbox (pulls ghcr.io/lentzi90/devbox:latest)
+make goose     # start dockerd, apply dotfiles (if present), open a goose session in /workspace
+```
+
+`make sandbox` uses `Sandboxfile`, which mounts the whole workspace (this repo's
+parent directory) read-write at `/workspace`, with `devbox/` itself re-mounted
+read-only on top so an agent can't edit the files used to create sandboxes.
+
+```sh
+make sandbox-rm   # tear down the sandbox (named volumes are kept)
+```
+
+Local image instead of the published one: `make build load`, then
+`make sandbox SANDBOX_IMAGE=devbox:local PULL=never`.
+
+Stricter egress policy: `make sandbox NET_CONF=net-strict.yaml`.
 
 ## Contents
 
 Go, Docker (docker-ce, compose, buildx), kind, kubectl, helm, tilt, clusterctl,
-yamlfmt, gh, Copilot CLI and the OpenStack CLI, on top of
+yamlfmt, gh, Copilot CLI, goose and the OpenStack CLI, on top of
 `mcr.microsoft.com/devcontainers/base:ubuntu`. The user is `dev` (uid 1000,
-passwordless sudo, member of `docker`). Image metadata is ignored by microsandbox,
-so always create the sandbox with `--user dev`.
+passwordless sudo, member of `docker`).
 
 Git identity is set system-wide. No SSH or GPG material is included, and none
 should be mounted into the sandbox. Sign and push from the host.
 
-## Skills and shell conveniences from dotfiles
-
 If `dotfiles/` (https://github.com/lentzi90/dotfiles) is checked out as a
-sibling project, `make goose` runs `PERSONA=sandbox ./setup.sh` from it
-before starting the session. This links in agent skills
-(`~/.agents/skills/`) and a couple of shell completions. If `dotfiles/`
-isn't present, this step is skipped and nothing else changes.
+sibling project, `make goose` applies its `sandbox` persona
+(`PERSONA=sandbox ./setup.sh`), linking in agent skills and a couple of shell
+completions. Skipped if `dotfiles/` isn't present.
+
+dockerd is not started automatically (`make goose` does this via
+`make dockerd`); run `start-dockerd` directly if you need it without `goose`.
+Docker needs a real ext4 filesystem for `/var/lib/docker`, which
+`Sandboxfile`/`make sandbox` provides as a named disk volume — don't leave it
+on the sandbox's overlay root.
 
 ## Build
 
@@ -46,18 +63,3 @@ digests. Commit it once generated.
 CI (`.github/workflows/build.yaml`) builds and smoke-tests on every PR and pushes
 `ghcr.io/lentzi90/devbox:{latest,<sha>}` from `main`, plus a weekly rebuild.
 The image is amd64 only for now.
-
-## Docker inside the sandbox
-
-dockerd is not started automatically. Run `start-dockerd` (shipped in the image)
-from a sandbox script or shell. Docker needs a real ext4 filesystem for
-`/var/lib/docker`; do not leave it on the sandbox's overlay root. Either use a
-flat root disk or mount a disk volume, for example:
-
-```sh
-msb create devbox:local --pull never --user dev --name box --memory 8G --cpus 4 \
-  --mount-named docker-data:/var/lib/docker:kind=disk,size=40G
-msb exec box -- start-dockerd
-msb exec box -- docker run --rm hello-world
-```
-
