@@ -1,0 +1,28 @@
+# Optional hardening: deny-by-default egress. Use with:
+#   make sandbox NET_CONF=net-strict.yaml
+# (passed as `msb create --net-conf net-strict.yaml`; this file is unwrapped,
+# i.e. it contains the fields that would live under `network:`).
+#
+# Expect to add hosts as things fail; kind/docker image pulls in particular hit
+# several CDNs. Check blocked requests in the sandbox logs.
+policy: public
+allow:
+  # Agent / GitHub
+  - "github.com"
+  - "api.github.com"
+  - "*.githubcopilot.com"
+  - "*.githubusercontent.com"
+  # Container registries
+  - "ghcr.io"
+  - "*.docker.io"
+  - "*.docker.com"
+  - "registry.k8s.io"
+  - "*.pkg.dev"
+  - "quay.io"
+  # Toolchains / packages
+  - "proxy.golang.org"
+  - "sum.golang.org"
+  - "dl.k8s.io"
+  - "pypi.org"
+  - "files.pythonhosted.org"
+  - "*.ubuntu.com"

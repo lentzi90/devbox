@@ -1,0 +1,43 @@
+# Agent sandbox built from the CI-built devbox image.
+#
+# Create with `make sandbox` (adds the docker disk volume, which is passed on the
+# command line because the disk-kind mount syntax is CLI-only as far as I know).
+# Relative paths below are resolved against this file's directory.
+image: "ghcr.io/lentzi90/devbox:latest"
+pull_policy: always
+cpus: 4
+memory: "10G"
+user: "dev"
+workdir: "/workspace"
+shell: "/bin/bash"
+
+mounts:
+  # The whole workspace (this repo sits directly inside it).
+  - "..:/workspace:rw"
+  # Re-mount this repo read-only on top: the agent must not be able to edit the
+  # Sandboxfile/Makefile/hooks that the *host* later uses to create sandboxes.
+  - ".:/workspace/devbox:ro"
+  # Persist agent state (goose config/sessions, copilot state) across recreation.
+  - named: agent-home
+    target: /home/dev/.local/share
+  - named: agent-config
+    target: /home/dev/.config
+
+env:
+  # Goose drives the Copilot CLI over ACP, which authenticates with GH_TOKEN.
+  GOOSE_PROVIDER: "copilot-acp"
+
+network:
+  policy: public
+
+secrets:
+  # The guest only ever sees a placeholder. The real token is read from the host
+  # variable DEVBOX_GH_TOKEN and substituted outside the VM, only for these hosts.
+  # Use a dedicated fine-grained PAT (Copilot Requests, plus the minimum repo
+  # access you want; no write access to repos).
+  GH_TOKEN:
+    value: "${DEVBOX_GH_TOKEN}"
+    allow:
+      - "github.com"
+      - "api.github.com"
+      - "*.githubcopilot.com"
