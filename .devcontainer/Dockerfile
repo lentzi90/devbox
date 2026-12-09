@@ -19,6 +19,15 @@ RUN apt-get update \
     && /opt/openstack-venv/bin/pip install --no-cache-dir python-openstackclient \
     && ln -s /opt/openstack-venv/bin/openstack /usr/local/bin/openstack
 
+# Goose (native binary), pinned. Config is left to the sandbox (env/secrets).
+# renovate: datasource=github-releases depName=aaif-goose/goose
+ARG GOOSE_VERSION=v1.44.0
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends bzip2 curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -fsSL "https://github.com/aaif-goose/goose/releases/download/${GOOSE_VERSION}/download_cli.sh" \
+       | GOOSE_BIN_DIR=/usr/local/bin GOOSE_VERSION="${GOOSE_VERSION}" CONFIGURE=false bash
+
 # Git defaults. System-wide so they apply regardless of $HOME (the sandbox
 # workspace is bind-mounted and owned by a different uid than in the image).
 # No signing key is configured on purpose: signing happens on the host.

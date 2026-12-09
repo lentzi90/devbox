@@ -3,5 +3,14 @@
   "extends": ["config:recommended"],
   "devcontainer": {
     "enabled": true
-  }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.devcontainer/Dockerfile$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>[^\\s]+)\\sARG [A-Z_]+=(?<currentValue>\\S+)"
+      ]
+    }
+  ]
 }
