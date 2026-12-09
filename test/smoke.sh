@@ -26,6 +26,7 @@ docker run --rm --user dev --entrypoint sh "$IMAGE" -ec '
   yamlfmt -version
   gh --version
   copilot --version
+  goose --version
   openstack --version
   test -x /usr/local/bin/start-dockerd
   test "$(git config --system user.email)" = "lennart.jern@est.tech"
