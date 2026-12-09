@@ -21,6 +21,34 @@ load: ## Import the built image into microsandbox
 lock: ## Refresh .devcontainer/devcontainer-lock.json (pins feature digests)
 	$(DEVCONTAINER) upgrade --workspace-folder .
 
+# --- Sandbox -----------------------------------------------------------------
+NAME ?= box
+SANDBOX_IMAGE ?= ghcr.io/lentzi90/devbox:latest
+PULL ?= always
+NET_CONF ?=
+
+.PHONY: sandbox
+sandbox: ## Create the sandbox (needs DEVBOX_GH_TOKEN in the environment). Local image: SANDBOX_IMAGE=devbox:local PULL=never
+	msb create $(SANDBOX_IMAGE) --file Sandboxfile --name $(NAME) --pull $(PULL) \
+		$(if $(NET_CONF),--net-conf $(NET_CONF)) \
+		--mount-named docker-data:/var/lib/docker:kind=disk,size=40G
+
+.PHONY: dockerd
+dockerd: ## Start dockerd inside the sandbox
+	msb exec $(NAME) -- start-dockerd
+
+.PHONY: dotfiles
+dotfiles: ## Apply the dotfiles "sandbox" persona inside the sandbox, if /workspace/dotfiles exists
+	msb exec $(NAME) -- sh -c '[ -d /workspace/dotfiles ] && (cd /workspace/dotfiles && PERSONA=sandbox ./setup.sh) || echo "no /workspace/dotfiles mounted, skipping"'
+
+.PHONY: goose
+goose: dockerd dotfiles ## Open a goose session in /workspace
+	msb exec -t $(NAME) -- sh -c 'cd /workspace && exec goose session'
+
+.PHONY: sandbox-rm
+sandbox-rm: ## Remove the sandbox (keeps the named volumes)
+	msb rm -f $(NAME)
+
 .PHONY: all
 all: build test load ## build + test + load into microsandbox
 

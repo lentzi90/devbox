@@ -22,6 +22,14 @@ so always create the sandbox with `--user dev`.
 Git identity is set system-wide. No SSH or GPG material is included, and none
 should be mounted into the sandbox. Sign and push from the host.
 
+## Skills and shell conveniences from dotfiles
+
+If `dotfiles/` (https://github.com/lentzi90/dotfiles) is checked out as a
+sibling project, `make goose` runs `PERSONA=sandbox ./setup.sh` from it
+before starting the session. This links in agent skills
+(`~/.agents/skills/`) and a couple of shell completions. If `dotfiles/`
+isn't present, this step is skipped and nothing else changes.
+
 ## Build
 
 Requires docker and the [devcontainer CLI](https://github.com/devcontainers/cli).
