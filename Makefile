@@ -34,8 +34,16 @@ SANDBOX_IMAGE ?= ghcr.io/lentzi90/devbox:latest
 PULL ?= always
 NET_CONF ?=
 
+AGENT_VOLUMES ?= agent-home agent-config
+
+.PHONY: volumes
+volumes: ## Create the named volumes the Sandboxfile expects, if missing
+	@for v in $(AGENT_VOLUMES); do \
+		msb volume ls | grep -q "^$$v " || msb volume create $$v; \
+	done
+
 .PHONY: sandbox
-sandbox: ## Create the sandbox (GH_TOKEN from env or keyring). Local image: SANDBOX_IMAGE=devbox:local PULL=never
+sandbox: volumes ## Create the sandbox (GH_TOKEN from env or keyring). Local image: SANDBOX_IMAGE=devbox:local PULL=never
 	@test -n "$$GH_TOKEN" || { echo "GH_TOKEN not set and not in keyring (service devbox username gh-token)" >&2; exit 1; }
 	msb create $(SANDBOX_IMAGE) --file Sandboxfile --name $(NAME) --pull $(PULL) \
 		$(if $(NET_CONF),--net-conf $(NET_CONF)) \
