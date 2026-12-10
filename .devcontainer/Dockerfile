@@ -10,6 +10,11 @@ RUN groupmod -n dev vscode \
     && echo 'dev ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/dev \
     && chmod 0440 /etc/sudoers.d/dev
 
+# Pre-create ~/.local/{share,state} owned by dev. The sandbox mounts a volume at
+# ~/.local/share, and without this the mount creates ~/.local as root, so tools
+# (e.g. goose logging to ~/.local/state) can't create their directories.
+RUN install -d -o dev -g dev /home/dev/.local /home/dev/.local/share /home/dev/.local/state
+
 # OpenStack CLI in a dedicated venv, exposed on PATH via a symlink so that it
 # works in non-login, non-interactive shells too (e.g. `msb exec`).
 RUN apt-get update \

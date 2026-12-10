@@ -29,6 +29,11 @@ ifndef GH_TOKEN
 GH_TOKEN := $(shell secret-tool lookup service devbox username gh-token 2>/dev/null)
 endif
 export GH_TOKEN
+# GITHUB_COPILOT_TOKEN: the OAuth token goose stored in the keyring (`goose configure`).
+ifndef GITHUB_COPILOT_TOKEN
+GITHUB_COPILOT_TOKEN := $(shell secret-tool lookup service goose username secrets 2>/dev/null | jq -r '.GITHUB_COPILOT_TOKEN // empty' 2>/dev/null)
+endif
+export GITHUB_COPILOT_TOKEN
 NAME ?= box
 SANDBOX_IMAGE ?= ghcr.io/lentzi90/devbox:latest
 PULL ?= always
@@ -45,6 +50,7 @@ volumes: ## Create the named volumes the Sandboxfile expects, if missing
 .PHONY: sandbox
 sandbox: volumes ## Create the sandbox (GH_TOKEN from env or keyring). Local image: SANDBOX_IMAGE=devbox:local PULL=never
 	@test -n "$$GH_TOKEN" || { echo "GH_TOKEN not set and not in keyring (service devbox username gh-token)" >&2; exit 1; }
+	@test -n "$$GITHUB_COPILOT_TOKEN" || { echo "GITHUB_COPILOT_TOKEN not set and not in keyring: run 'goose configure' (GitHub Copilot) on the host" >&2; exit 1; }
 	msb create $(SANDBOX_IMAGE) --file Sandboxfile --name $(NAME) --pull $(PULL) \
 		$(if $(NET_CONF),--net-conf $(NET_CONF)) \
 		--mount-dir $(abspath ..):/workspace \

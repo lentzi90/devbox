@@ -22,8 +22,8 @@ mounts:
     target: /home/dev/.config
 
 env:
-  # Goose drives the Copilot CLI over ACP, which authenticates with GH_TOKEN.
-  GOOSE_PROVIDER: "copilot-acp"
+  # Goose's GitHub Copilot provider; it reads GITHUB_COPILOT_TOKEN (secret below).
+  GOOSE_PROVIDER: "github_copilot"
 
 network:
   policy: public
@@ -35,6 +35,14 @@ secrets:
   # access you want; no write access to repos).
   GH_TOKEN:
     value: "${GH_TOKEN}"
+    allow:
+      - "github.com"
+      - "api.github.com"
+      - "*.githubcopilot.com"
+  # OAuth token from `goose configure` (GitHub Copilot) on the host keyring.
+  # Goose exchanges it for short-lived Copilot API tokens itself.
+  GITHUB_COPILOT_TOKEN:
+    value: "${GITHUB_COPILOT_TOKEN}"
     allow:
       - "github.com"
       - "api.github.com"
