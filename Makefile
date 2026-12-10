@@ -63,6 +63,10 @@ dotfiles: ## Apply the dotfiles "sandbox" persona inside the sandbox, if /worksp
 goose: dockerd dotfiles ## Open a goose session in /workspace
 	msb exec -t $(NAME) -- sh -c 'cd /workspace && exec goose session'
 
+.PHONY: shell
+shell: dockerd dotfiles ## Open a bash shell in /workspace
+	msb exec -t $(NAME) -- sh -c 'cd /workspace && exec bash -l'
+
 .PHONY: sandbox-rm
 sandbox-rm: ## Remove the sandbox (keeps the named volumes)
 	msb rm -f $(NAME)
