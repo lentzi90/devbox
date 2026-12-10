@@ -47,6 +47,8 @@ sandbox: volumes ## Create the sandbox (GH_TOKEN from env or keyring). Local ima
 	@test -n "$$GH_TOKEN" || { echo "GH_TOKEN not set and not in keyring (service devbox username gh-token)" >&2; exit 1; }
 	msb create $(SANDBOX_IMAGE) --file Sandboxfile --name $(NAME) --pull $(PULL) \
 		$(if $(NET_CONF),--net-conf $(NET_CONF)) \
+		--mount-dir $(abspath ..):/workspace \
+		--mount-dir $(abspath .):/workspace/devbox:ro \
 		--mount-named docker-data:/var/lib/docker:kind=disk,size=40G
 
 .PHONY: dockerd

@@ -1,8 +1,7 @@
 # Agent sandbox built from the CI-built devbox image.
 #
-# Create with `make sandbox` (adds the docker disk volume, which is passed on the
-# command line because the disk-kind mount syntax is CLI-only as far as I know).
-# Relative paths below are resolved against this file's directory.
+# Create with `make sandbox` (adds the workspace mounts and the docker disk volume
+# on the command line: they need absolute paths / CLI-only syntax).
 image: "ghcr.io/lentzi90/devbox:latest"
 pull_policy: always
 cpus: 4
@@ -12,11 +11,10 @@ workdir: "/workspace"
 shell: "/bin/bash"
 
 mounts:
-  # The whole workspace (this repo sits directly inside it).
-  - "..:/workspace:rw"
-  # Re-mount this repo read-only on top: the agent must not be able to edit the
-  # Sandboxfile/Makefile/hooks that the *host* later uses to create sandboxes.
-  - ".:/workspace/devbox:ro"
+  # The workspace (this repo's parent) at /workspace, plus this repo re-mounted
+  # read-only on top (so the agent can't edit the Sandboxfile/Makefile/hooks the
+  # host uses to create sandboxes), are passed by `make sandbox` with absolute
+  # paths: msb fails to mount a relative ".." path.
   # Persist agent state (goose config/sessions, copilot state) across recreation.
   - named: agent-home
     target: /home/dev/.local/share
