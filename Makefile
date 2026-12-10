@@ -22,13 +22,21 @@ lock: ## Refresh .devcontainer/devcontainer-lock.json (pins feature digests)
 	$(DEVCONTAINER) upgrade --workspace-folder .
 
 # --- Sandbox -----------------------------------------------------------------
+# GH_TOKEN: taken from the environment, else from the keyring (see
+# dotfiles/functions/sbx.sh; store once with `secret-tool store --label='devbox
+# GH_TOKEN' service devbox username gh-token`).
+ifndef GH_TOKEN
+GH_TOKEN := $(shell secret-tool lookup service devbox username gh-token 2>/dev/null)
+endif
+export GH_TOKEN
 NAME ?= box
 SANDBOX_IMAGE ?= ghcr.io/lentzi90/devbox:latest
 PULL ?= always
 NET_CONF ?=
 
 .PHONY: sandbox
-sandbox: ## Create the sandbox (needs DEVBOX_GH_TOKEN in the environment). Local image: SANDBOX_IMAGE=devbox:local PULL=never
+sandbox: ## Create the sandbox (GH_TOKEN from env or keyring). Local image: SANDBOX_IMAGE=devbox:local PULL=never
+	@test -n "$$GH_TOKEN" || { echo "GH_TOKEN not set and not in keyring (service devbox username gh-token)" >&2; exit 1; }
 	msb create $(SANDBOX_IMAGE) --file Sandboxfile --name $(NAME) --pull $(PULL) \
 		$(if $(NET_CONF),--net-conf $(NET_CONF)) \
 		--mount-named docker-data:/var/lib/docker:kind=disk,size=40G

@@ -5,8 +5,12 @@ OCI image for running coding agents and development work inside
 
 ## Quick start
 
-Needs `msb` and a `DEVBOX_GH_TOKEN` (fine-grained PAT, Copilot Requests only)
-in the environment.
+Needs `msb` and a `GH_TOKEN` (fine-grained PAT, Copilot Requests only). It is
+read from the environment, or else from the keyring; store it once with:
+
+```sh
+secret-tool store --label='devbox GH_TOKEN' service devbox username gh-token
+```
 
 ```sh
 make sandbox   # create the sandbox (pulls ghcr.io/lentzi90/devbox:latest)
