@@ -24,6 +24,11 @@ mounts:
 env:
   # Goose's GitHub Copilot provider; it reads GITHUB_COPILOT_TOKEN (secret below).
   GOOSE_PROVIDER: "github_copilot"
+  # ~/.local is root-owned (created by the volume mount), so the default
+  # ~/.local/state is not writable: keep goose logs/history on the volume.
+  XDG_STATE_HOME: "/home/dev/.local/share/state"
+  # Copilot CLI config/sessions on the persistent ~/.config volume.
+  COPILOT_HOME: "/home/dev/.config/copilot"
 
 network:
   policy: public

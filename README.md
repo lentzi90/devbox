@@ -67,3 +67,16 @@ digests. Commit it once generated.
 CI (`.github/workflows/build.yaml`) builds and smoke-tests on every PR and pushes
 `ghcr.io/lentzi90/devbox:{latest,<sha>}` from `main`, plus a weekly rebuild.
 The image is amd64 only for now.
+
+## Agent credentials
+
+Real secrets never enter the VM: msb swaps placeholders for the real values on
+the host, only for the allowed hosts.
+
+| Agent | Secret | Host source |
+|-------|--------|-------------|
+| goose (GitHub Copilot) | `GITHUB_COPILOT_TOKEN` | keyring, written by `goose configure` |
+| Copilot CLI / gh | `GH_TOKEN` | keyring `service devbox username gh-token` |
+
+State lives on the persistent volumes: goose logs/history under
+`XDG_STATE_HOME=~/.local/share/state`, Copilot under `COPILOT_HOME=~/.config/copilot`.

@@ -33,6 +33,13 @@ RUN apt-get update \
     && curl -fsSL "https://github.com/aaif-goose/goose/releases/download/${GOOSE_VERSION}/download_cli.sh" \
        | GOOSE_BIN_DIR=/usr/local/bin GOOSE_VERSION="${GOOSE_VERSION}" CONFIGURE=false bash
 
+# Kiro CLI (native binary, installed globally).
+# renovate: datasource=custom.kiro depName=kiro-cli
+ARG KIRO_VERSION=3.10.2
+RUN curl -fsSL https://cli.kiro.dev/install -o /tmp/kiro-install.sh \
+    && Q_INSTALL_GLOBAL=1 bash /tmp/kiro-install.sh --version "${KIRO_VERSION}" --no-modify-path --force \
+    && rm -f /tmp/kiro-install.sh
+
 # Git defaults. System-wide so they apply regardless of $HOME (the sandbox
 # workspace is bind-mounted and owned by a different uid than in the image).
 # No signing key is configured on purpose: signing happens on the host.
