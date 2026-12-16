@@ -18,8 +18,7 @@ make goose     # start dockerd, apply dotfiles (if present), open a goose sessio
 ```
 
 `make sandbox` uses `Sandboxfile`, which mounts the whole workspace (this repo's
-parent directory) read-write at `/workspace`, with `devbox/` itself re-mounted
-read-only on top so an agent can't edit the files used to create sandboxes.
+parent directory) read-write at `/workspace`.
 
 ```sh
 make sandbox-rm   # tear down the sandbox (named volumes are kept)

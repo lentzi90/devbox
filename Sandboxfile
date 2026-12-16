@@ -11,10 +11,9 @@ workdir: "/workspace"
 shell: "/bin/bash"
 
 mounts:
-  # The workspace (this repo's parent) at /workspace, plus this repo re-mounted
-  # read-only on top (so the agent can't edit the Sandboxfile/Makefile/hooks the
-  # host uses to create sandboxes), are passed by `make sandbox` with absolute
-  # paths: msb fails to mount a relative ".." path.
+  # The workspace (this repo's parent) at /workspace is passed
+  # by `make sandbox` with absolute path: msb fails to mount a relative ".."
+  # path.
   # Persist agent state (goose config/sessions, copilot state) across recreation.
   - named: agent-home
     target: /home/dev/.local/share
