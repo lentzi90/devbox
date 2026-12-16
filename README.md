@@ -80,3 +80,9 @@ the host, only for the allowed hosts.
 
 State lives on the persistent volumes: goose logs/history under
 `XDG_STATE_HOME=~/.local/share/state`, Copilot under `COPILOT_HOME=~/.config/copilot`.
+
+Go's build/module cache (`GOCACHE`/`GOMODCACHE`/`GOPATH`) lives on its own
+`go-cache` volume under `~/.cache/go`, not the sandbox's small overlay
+rootfs -- a single `go build`/`go vet` on a dependency-heavy module (e.g.
+Cluster API or k8s.io/*) can otherwise exhaust the rootfs's few free GB. This
+also means the cache persists across `make sandbox-rm` + `make sandbox`.

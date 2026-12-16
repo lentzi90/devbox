@@ -20,6 +20,13 @@ mounts:
     target: /home/dev/.local/share
   - named: agent-config
     target: /home/dev/.config
+  # Go build/module cache. Defaults to under ~/.cache and ~/go, which live on
+  # the sandbox's overlay rootfs (a few GB, ephemeral) -- a single `go build`
+  # on a dependency-heavy module (e.g. cluster-api, k8s.io/*) can fill that up.
+  # Give it a real, persistent volume instead (see GOCACHE/GOMODCACHE/GOPATH
+  # below).
+  - named: go-cache
+    target: /home/dev/.cache/go
 
 env:
   # Goose's GitHub Copilot provider; it reads GITHUB_COPILOT_TOKEN (secret below).
@@ -29,6 +36,11 @@ env:
   XDG_STATE_HOME: "/home/dev/.local/share/state"
   # Copilot CLI config/sessions on the persistent ~/.config volume.
   COPILOT_HOME: "/home/dev/.config/copilot"
+  # Keep Go's build/module caches off the sandbox's small overlay rootfs and on
+  # the go-cache volume above; also makes them persist across sandbox recreation.
+  GOCACHE: "/home/dev/.cache/go/build"
+  GOMODCACHE: "/home/dev/.cache/go/mod"
+  GOPATH: "/home/dev/.cache/go/path"
 
 network:
   policy: public

@@ -39,7 +39,7 @@ SANDBOX_IMAGE ?= ghcr.io/lentzi90/devbox:latest
 PULL ?= always
 NET_CONF ?=
 
-AGENT_VOLUMES ?= agent-home agent-config
+AGENT_VOLUMES ?= agent-home agent-config go-cache
 
 .PHONY: volumes
 volumes: ## Create the named volumes the Sandboxfile expects, if missing
