@@ -15,6 +15,11 @@ RUN groupmod -n dev vscode \
 # (e.g. goose logging to ~/.local/state) can't create their directories.
 RUN install -d -o dev -g dev /home/dev/.local /home/dev/.local/share /home/dev/.local/state
 
+# Same for ~/.cache: the go-cache volume is mounted at ~/.cache/go, so without
+# this ~/.cache is created as root and tools that write there (e.g. the Zed
+# remote server fail. Also pre-create ~/.config, where agent-config is mounted.
+RUN install -d -o dev -g dev /home/dev/.cache /home/dev/.cache/go /home/dev/.config
+
 # OpenStack CLI in a dedicated venv, exposed on PATH via a symlink so that it
 # works in non-login, non-interactive shells too (e.g. `msb exec`).
 RUN apt-get update \
