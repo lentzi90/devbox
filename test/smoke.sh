@@ -31,5 +31,6 @@ docker run --rm --user dev --entrypoint sh "$IMAGE" -ec '
   openstack --version
   test -x /usr/local/bin/start-dockerd
   test "$(git config --system user.email)" = "lennart.jern@est.tech"
+  test "$(git ls-remote --get-url git@github.com:o/r.git)" = "https://github.com/o/r.git"
 '
 echo "smoke test passed for $IMAGE"

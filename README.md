@@ -39,6 +39,11 @@ passwordless sudo, member of `docker`).
 Git identity is set system-wide. No SSH or GPG material is included, and none
 should be mounted into the sandbox. Sign and push from the host.
 
+GitHub SSH remotes (`git@github.com:`, `ssh://git@github.com/`) are rewritten to
+unauthenticated HTTPS for fetch/pull via the system gitconfig, so public repos
+work without keys. Push URLs stay SSH (`pushInsteadOf`). Private repos can't be
+fetched in the sandbox; pull them on the host.
+
 If `dotfiles/` (https://github.com/lentzi90/dotfiles) is checked out as a
 sibling project, `make goose` applies its `sandbox` persona
 (`PERSONA=sandbox ./setup.sh`), linking in agent skills and a couple of shell

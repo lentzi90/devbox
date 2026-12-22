@@ -48,9 +48,14 @@ RUN curl -fsSL https://cli.kiro.dev/install -o /tmp/kiro-install.sh \
 # Git defaults. System-wide so they apply regardless of $HOME (the sandbox
 # workspace is bind-mounted and owned by a different uid than in the image).
 # No signing key is configured on purpose: signing happens on the host.
+# GitHub SSH remotes are fetched over unauthenticated HTTPS (no SSH keys in the
+# sandbox); pushInsteadOf keeps the push URL as SSH. Private repos won't fetch.
 RUN git config --system user.name "Lennart Jern" \
     && git config --system user.email "lennart.jern@est.tech" \
-    && git config --system safe.directory '*'
+    && git config --system safe.directory '*' \
+    && git config --system --add url.https://github.com/.insteadOf git@github.com: \
+    && git config --system --add url.https://github.com/.insteadOf ssh://git@github.com/ \
+    && git config --system url.git@github.com:.pushInsteadOf git@github.com:
 
 # Shell conveniences for interactive shells.
 RUN printf '%s\n' \
