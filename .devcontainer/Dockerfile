@@ -1,5 +1,27 @@
 FROM mcr.microsoft.com/devcontainers/base:ubuntu
 
+# --- Layer order: least to most frequently changing -------------------------
+# All apt packages go in ONE early layer so the big TeX payload is only rebuilt
+# when this list or the (digest-pinned) base image changes, never because a
+# fast-moving tool (goose, kiro, ...) was bumped further down.
+# Lean pandoc + LaTeX/beamer toolchain: deliberately omits texlive-fonts-extra,
+# fonts-noto, luatex, science and mermaid/Chrome; add packages as needed.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       pandoc make librsvg2-bin lmodern \
+       texlive-latex-base texlive-latex-recommended texlive-fonts-recommended \
+       texlive-latex-extra texlive-xetex \
+       python3-venv bzip2 curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# OpenStack CLI in a dedicated venv, exposed on PATH via a symlink so that it
+# works in non-login, non-interactive shells too (e.g. `msb exec`).
+# renovate: datasource=pypi depName=python-openstackclient
+ARG OPENSTACKCLIENT_VERSION=7.4.0
+RUN python3 -m venv /opt/openstack-venv \
+    && /opt/openstack-venv/bin/pip install --no-cache-dir "python-openstackclient==${OPENSTACKCLIENT_VERSION}" \
+    && ln -s /opt/openstack-venv/bin/openstack /usr/local/bin/openstack
+
 # Rename the base image's `vscode` user to `dev` (keeps uid/gid 1000, which matches
 # a typical host user so bind-mounted files have sensible ownership). Features
 # below install per-user bits (docker group, etc.) for containerUser/remoteUser,
@@ -20,32 +42,10 @@ RUN install -d -o dev -g dev /home/dev/.local /home/dev/.local/share /home/dev/.
 # remote server fail. Also pre-create ~/.config, where agent-config is mounted.
 RUN install -d -o dev -g dev /home/dev/.cache /home/dev/.cache/go /home/dev/.config
 
-# OpenStack CLI in a dedicated venv, exposed on PATH via a symlink so that it
-# works in non-login, non-interactive shells too (e.g. `msb exec`).
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3-venv \
-    && rm -rf /var/lib/apt/lists/* \
-    && python3 -m venv /opt/openstack-venv \
-    && /opt/openstack-venv/bin/pip install --no-cache-dir python-openstackclient \
-    && ln -s /opt/openstack-venv/bin/openstack /usr/local/bin/openstack
-
-# Lean pandoc + LaTeX/beamer toolchain for slides and documents. Deliberately
-# omits texlive-fonts-extra, fonts-noto, luatex, science and mermaid/Chrome to
-# keep the image small; add individual packages when a document needs them.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
-       pandoc make librsvg2-bin lmodern \
-       texlive-latex-base texlive-latex-recommended texlive-fonts-recommended \
-       texlive-latex-extra texlive-xetex \
-    && rm -rf /var/lib/apt/lists/*
-
 # Goose (native binary), pinned. Config is left to the sandbox (env/secrets).
 # renovate: datasource=github-releases depName=aaif-goose/goose
 ARG GOOSE_VERSION=v1.44.0
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends bzip2 curl ca-certificates \
-    && rm -rf /var/lib/apt/lists/* \
-    && curl -fsSL "https://github.com/aaif-goose/goose/releases/download/${GOOSE_VERSION}/download_cli.sh" \
+RUN curl -fsSL "https://github.com/aaif-goose/goose/releases/download/${GOOSE_VERSION}/download_cli.sh" \
        | GOOSE_BIN_DIR=/usr/local/bin GOOSE_VERSION="${GOOSE_VERSION}" CONFIGURE=false bash
 
 # Kiro CLI (native binary, installed globally).
