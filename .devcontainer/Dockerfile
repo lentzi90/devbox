@@ -29,6 +29,16 @@ RUN apt-get update \
     && /opt/openstack-venv/bin/pip install --no-cache-dir python-openstackclient \
     && ln -s /opt/openstack-venv/bin/openstack /usr/local/bin/openstack
 
+# Lean pandoc + LaTeX/beamer toolchain for slides and documents. Deliberately
+# omits texlive-fonts-extra, fonts-noto, luatex, science and mermaid/Chrome to
+# keep the image small; add individual packages when a document needs them.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       pandoc make librsvg2-bin lmodern \
+       texlive-latex-base texlive-latex-recommended texlive-fonts-recommended \
+       texlive-latex-extra texlive-xetex \
+    && rm -rf /var/lib/apt/lists/*
+
 # Goose (native binary), pinned. Config is left to the sandbox (env/secrets).
 # renovate: datasource=github-releases depName=aaif-goose/goose
 ARG GOOSE_VERSION=v1.44.0
